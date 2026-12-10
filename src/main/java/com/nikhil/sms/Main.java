@@ -4,7 +4,7 @@ import com.nikhil.sms.dao.StudentDAO;
 import com.nikhil.sms.model.Student;
 import com.nikhil.sms.util.StudentValidator;
 
-import java.sql.SQLException;
+import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -35,9 +35,8 @@ public class Main {
                     }
                     default -> System.out.println("Invalid option. Try again.");
                 }
-            } catch (SQLException exception) {
-                System.out.println("Database error: " + exception.getMessage());
-                System.out.println("Check that MySQL is running and your db.properties is correct.");
+            } catch (IOException exception) {
+                System.out.println("File storage error: " + exception.getMessage());
             }
         }
         scanner.close();
@@ -52,14 +51,15 @@ public class Main {
         System.out.println("0. Exit");
     }
 
-    private static void addStudent() throws SQLException {
+    private static void addStudent() throws IOException {
         Student student = readStudentDetails();
         if (student == null) return;
         System.out.println(studentDAO.addStudent(student)
-                ? "Student added successfully." : "Student could not be added.");
+                ? "Student added successfully. Student ID: " + student.getId()
+                : "That email address is already registered.");
     }
 
-    private static void viewAllStudents() throws SQLException {
+    private static void viewAllStudents() throws IOException {
         List<Student> students = studentDAO.findAll();
         if (students.isEmpty()) {
             System.out.println("No student records found.");
@@ -69,7 +69,7 @@ public class Main {
         students.forEach(System.out::println);
     }
 
-    private static void searchStudent() throws SQLException {
+    private static void searchStudent() throws IOException {
         int id = readInt("Enter student ID: ");
         Student student = studentDAO.findById(id);
         if (student == null) {
@@ -80,7 +80,7 @@ public class Main {
         }
     }
 
-    private static void updateStudent() throws SQLException {
+    private static void updateStudent() throws IOException {
         int id = readInt("Enter student ID to update: ");
         if (studentDAO.findById(id) == null) {
             System.out.println("Student not found.");
@@ -91,10 +91,11 @@ public class Main {
         Student updated = new Student(id, details.getName(), details.getEmail(),
                 details.getCourse(), details.getAge());
         System.out.println(studentDAO.updateStudent(updated)
-                ? "Student updated successfully." : "No changes were made.");
+                ? "Student updated successfully."
+                : "Update failed. The email may already belong to another student.");
     }
 
-    private static void deleteStudent() throws SQLException {
+    private static void deleteStudent() throws IOException {
         int id = readInt("Enter student ID to delete: ");
         System.out.print("Are you sure? (yes/no): ");
         String confirmation = scanner.nextLine().trim();
