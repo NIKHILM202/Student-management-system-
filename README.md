@@ -1,6 +1,6 @@
 # Student Management System
 
-A Java console application for managing student records using **Java 17, JDBC, Maven and MySQL**. The project demonstrates object-oriented programming, database connectivity, CRUD operations, input validation, exception handling and unit testing.
+A beginner-friendly **pure Java** console application for managing student records. It uses object-oriented programming, collections, input validation, exception handling and file handling. No MySQL, SQL, JDBC or external database is required.
 
 ## Features
 
@@ -10,15 +10,15 @@ A Java console application for managing student records using **Java 17, JDBC, M
 - Update student details
 - Delete a student record with confirmation
 - Validate names, email addresses, courses and age
-- Store records permanently in MySQL
-- Use prepared statements to reduce SQL injection risk
-- Unit tests for input validation
+- Prevent duplicate email addresses
+- Save records locally so they remain available after the application closes
+- Unit tests for validation and file-based CRUD operations
 
 ## Technology Stack
 
-- Java 17
-- MySQL 8+
-- JDBC
+- Java 17+
+- Java Collections Framework
+- Java File I/O (NIO)
 - Maven
 - JUnit 5
 - Git and GitHub
@@ -27,21 +27,17 @@ A Java console application for managing student records using **Java 17, JDBC, M
 
 ```text
 student-management-system/
-├── database/
-│   └── schema.sql
+├── data/                         # Created automatically when records are saved
+│   └── students.txt              # Local student data (not committed to Git)
 ├── src/
-│   ├── main/
-│   │   ├── java/com/nikhil/sms/
-│   │   │   ├── Main.java
-│   │   │   ├── dao/StudentDAO.java
-│   │   │   ├── model/Student.java
-│   │   │   └── util/
-│   │   │       ├── DBConnection.java
-│   │   │       └── StudentValidator.java
-│   │   └── resources/
-│   │       └── db.properties.example
-│   └── test/java/com/nikhil/sms/util/
-│       └── StudentValidatorTest.java
+│   ├── main/java/com/nikhil/sms/
+│   │   ├── Main.java
+│   │   ├── dao/StudentDAO.java
+│   │   ├── model/Student.java
+│   │   └── util/StudentValidator.java
+│   └── test/java/com/nikhil/sms/
+│       ├── dao/StudentDAOTest.java
+│       └── util/StudentValidatorTest.java
 ├── .gitignore
 ├── pom.xml
 └── README.md
@@ -49,14 +45,11 @@ student-management-system/
 
 ## Prerequisites
 
-Install the following before running the application:
-
 1. JDK 17 or later
-2. MySQL Server 8 or later
-3. Apache Maven 3.8+
-4. An IDE such as Visual Studio Code or IntelliJ IDEA
+2. Apache Maven 3.8+
+3. An IDE such as Visual Studio Code or IntelliJ IDEA (optional)
 
-Check Java and Maven installation:
+Check Java and Maven:
 
 ```bash
 java -version
@@ -72,70 +65,60 @@ git clone https://github.com/NIKHILM202/Student-management-system-.git
 cd Student-management-system-
 ```
 
-### 2. Create the database
-
-Open MySQL Workbench or the MySQL command line and execute the SQL in `database/schema.sql`.
-
-### 3. Configure database credentials
-
-Copy `src/main/resources/db.properties.example` to a new file named `db.properties` in the same folder.
-
-Edit `db.properties` with your local MySQL username and password:
-
-```properties
-db.url=jdbc:mysql://localhost:3306/student_management
-db.username=root
-db.password=YOUR_MYSQL_PASSWORD
-```
-
-**Security:** The real `db.properties` file is ignored by Git. Never commit your database password.
-
-### 4. Build and test
+### 2. Run the tests
 
 ```bash
 mvn clean test
 ```
 
-### 5. Run the application
+### 3. Start the application
 
 ```bash
-mvn exec:java -Dexec.mainClass="com.nikhil.sms.Main"
+mvn exec:java "-Dexec.mainClass=com.nikhil.sms.Main"
 ```
 
-If Maven reports that the exec plugin is unavailable, run the main class from your IDE after importing the project as a Maven project.
+The application creates `data/students.txt` automatically the first time you add a student. You do not need to create the file yourself.
 
-## Database Design
+## Menu
 
-The application uses one table named `students`:
+```text
+==================================
+     STUDENT MANAGEMENT SYSTEM
+==================================
 
-| Column | Type | Description |
-|---|---|---|
-| id | INT, primary key, auto increment | Unique student ID |
-| name | VARCHAR(100) | Student name |
-| email | VARCHAR(150), unique | Student email |
-| course | VARCHAR(100) | Course name |
-| age | INT | Student age |
-| created_at | TIMESTAMP | Record creation time |
+1. Add student
+2. View all students
+3. Search student by ID
+4. Update student
+5. Delete student
+0. Exit
+Choose an option:
+```
+
+## How Data Is Stored
+
+Student records are saved in a local text file at `data/students.txt`. The application creates the folder and file automatically. Text fields are encoded before being written so punctuation and special characters do not break the record format.
+
+The data file is excluded from Git to keep your personal test records out of the public repository. Each user gets their own local data file.
 
 ## Concepts Demonstrated
 
 - Classes, objects, constructors and encapsulation
-- Separation of model, DAO and utility layers
+- Separation of model, data-access and utility layers
 - CRUD (Create, Read, Update, Delete)
-- JDBC connections and prepared statements
-- SQL constraints and relational database basics
+- ArrayList and Java Streams
+- File handling with `java.nio.file`
 - Input validation and exception handling
-- Maven dependency management
+- Maven project structure and dependency management
 - JUnit unit testing
 - Git version control
 
 ## Future Improvements
 
 - Add a graphical user interface
-- Add login and role-based access
-- Add pagination and sorting
-- Build a REST API using Spring Boot
-- Add integration tests for database operations
+- Add sorting and search by name or course
+- Export student records to CSV
+- Add a REST API using Spring Boot
 
 ## Author
 
@@ -144,4 +127,4 @@ GitHub: [@NIKHILM202](https://github.com/NIKHILM202)
 
 ---
 
-This project was created for learning and placement portfolio practice.
+Created as a Java learning and placement portfolio project.
