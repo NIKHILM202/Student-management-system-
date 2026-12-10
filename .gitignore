@@ -1,8 +1,9 @@
 # Maven build output
 target/
 
-# Local database credentials
-src/main/resources/db.properties
+# Local student records
+data/students.txt
+data/students.txt.tmp
 
 # IDE files
 .idea/
